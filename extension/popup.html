@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PT Cookie 导入</title>
+  <style>
+    /* 来自Trae: popup 样式 */
+    body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; width: 340px; margin: 0; padding: 14px 14px 18px; color: #1f2937; }
+    h3 { margin: 0 0 12px; font-size: 15px; }
+    label { display: block; font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+    input[type=text] { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+    button { margin-top: 10px; width: 100%; padding: 9px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; font-size: 14px; cursor: pointer; }
+    button:disabled { background: #9ca3af; cursor: not-allowed; }
+    #status { margin-top: 12px; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; color: #374151; }
+    .ok { color: #047857; } .warn { color: #b45309; } .err { color: #b91c1c; }
+    .hint { margin-top: 10px; font-size: 11px; color: #9ca3af; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <h3>PT Cookie 一键导入</h3>
+  <label for="server">本地服务地址</label>
+  <input id="server" type="text" value="http://localhost:18888" placeholder="http://localhost:18888">
+  <button id="import">一键导入全部 Cookie</button>
+  <div id="status"></div>
+  <div class="hint">先在签到页面添加好站点(含站点URL)，再点上方按钮。扩展会按各站点域名读取浏览器Cookie(含 HttpOnly)并回填。</div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<!-- 来自Trae: PT签到服务前端入口页面(卡片风格) -->
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PT 签到管理</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- 来自Trae: 鉴权遮罩(登录/首次设置密码) -->
+  <div class="auth-overlay" id="authOverlay" hidden>
+    <div class="auth-card">
+      <div class="auth-logo">🔒</div>
+      <h2 id="authTitle">登录</h2>
+      <p class="auth-hint" id="authHint">请输入访问密码</p>
+      <form id="authForm" class="form">
+        <input id="authPw1" type="password" placeholder="密码" autocomplete="current-password" required />
+        <input id="authPw2" type="password" placeholder="确认密码" autocomplete="new-password" hidden />
+        <button type="submit" class="btn primary" id="authSubmit">登录</button>
+      </form>
+      <div class="auth-msg" id="authMsg"></div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand"><span class="logo">⚡</span> PT 站点自动签到</div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="sites">站点管理</button>
+      <button class="tab" data-tab="logs">签到日志</button>
+      <button class="tab" data-tab="settings">设置</button>
+    </nav>
+    <div class="status" id="statusBar">
+      <span class="dot" id="runDot"></span>
+      <span id="statusText">加载中…</span>
+    </div>
+    <button class="theme-toggle" id="themeToggle" title="切换主题">🌙</button>
+    <button class="btn" id="logoutBtn" title="退出登录" hidden>退出</button>
+  </header>
+
+  <main>
+    <!-- 来自Trae: 站点管理面板(卡片网格) -->
+    <section id="tab-sites" class="panel active">
+      <div class="toolbar">
+        <h2>站点列表</h2>
+        <div class="actions">
+          <button id="runAllBtn" class="btn primary">立即全部签到</button>
+          <button id="addSiteBtn" class="btn">+ 新增站点</button>
+          <button id="importCookieBtn" class="btn" title="使用浏览器扩展一键导入Cookie">从扩展导入Cookie</button>
+          <button id="importMPBtn" class="btn" title="从 MoviePilot site 表 JSON 导入站点">导入MP站点</button>
+        </div>
+      </div>
+      <div class="site-grid" id="sitesBody"></div>
+    </section>
+
+    <!-- 来自Trae: 日志面板(含过滤栏) -->
+    <section id="tab-logs" class="panel">
+      <div class="toolbar">
+        <h2>签到日志</h2>
+        <div class="actions">
+          <button id="prevLogs" class="btn">上一页</button>
+          <span id="logsPage" class="muted">第 1 页</span>
+          <button id="nextLogs" class="btn">下一页</button>
+          <button id="clearLogs" class="btn danger">清空</button>
+        </div>
+      </div>
+      <!-- 来自Trae: 过滤栏(状态/日期/站点,选择即触发查询) -->
+      <div class="filter-bar">
+        <div class="row" style="flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap">
+          <label style="white-space:nowrap">状态</label>
+          <select id="logFilterResult" style="width:auto;min-width:100px">
+            <option value="">全部</option>
+            <option value="success">成功</option>
+            <option value="already">已签到</option>
+            <option value="failed">失败</option>
+            <option value="error">异常</option>
+          </select>
+          <label style="white-space:nowrap">日期</label>
+          <input type="date" id="logFilterDate" style="width:auto" />
+          <label style="white-space:nowrap">站点</label>
+          <select id="logFilterSite" style="width:auto;min-width:140px">
+            <option value="">全部站点</option>
+          </select>
+          <button id="logFilterReset" class="btn" style="width:auto">重置</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>站点</th>
+              <th>结果</th>
+              <th>来源</th>
+              <th>详情</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 来自Trae: 设置面板(多卡片) -->
+    <section id="tab-settings" class="panel">
+      <div class="card">
+        <div class="card-head"><h2>定时与签到设置</h2><span class="sub">保存后立即重新调度</span></div>
+        <form id="settingsForm" class="form">
+          <div class="row">
+            <label>Cron 表达式</label>
+            <input name="cron" id="cronInput" placeholder="0 9 * * *" />
+            <small class="hint">5 位标准 cron：分 时 日 月 周，例：<code>0 9 * * *</code> 每天9点</small>
+          </div>
+          <div class="row">
+            <label>快捷选择</label>
+            <select id="cronPreset">
+              <option value="">— 自定义 —</option>
+              <option value="0 0 * * *">每天 00:00</option>
+              <option value="0 6 * * *">每天 06:00</option>
+              <option value="0 9 * * *">每天 09:00</option>
+              <option value="0 12 * * *">每天 12:00</option>
+              <option value="30 8 * * *">每天 08:30</option>
+              <option value="0 9,21 * * *">每天 09:00 与 21:00</option>
+              <option value="*/30 * * * *">每 30 分钟</option>
+            </select>
+          </div>
+          <div class="form grid-2">
+            <div class="row"><label>时区</label><input name="timezone" placeholder="Asia/Shanghai" /></div>
+            <div class="row"><label>并发数</label><input name="concurrency" type="number" min="1" max="50" placeholder="5" /></div>
+            <div class="row"><label>失败重试次数</label><input name="retry_times" type="number" min="0" max="10" placeholder="0" /></div>
+            <div class="row"><label>OCR 验证码服务地址</label><input name="ocr_url" placeholder="http://localhost:9999/ocr" /></div>
+          </div>
+          <small class="hint">OCR：接收图片二进制(POST body)，返回 JSON <code>{"text":"abc"}</code> 或纯文本；HDSky 等验证码站点需要，留空则跳过。</small>
+          <div class="row inline"><label><input name="notify" type="checkbox" /> 记录通知(预留)</label></div>
+          <div class="row actions">
+            <button type="submit" class="btn primary">保存设置</button>
+            <span id="saveSettingsMsg" class="muted"></span>
+          </div>
+        </form>
+      </div>
+
+      <!-- 来自Trae: 访问令牌卡片(供浏览器扩展) -->
+      <div class="card">
+        <div class="card-head"><h2>访问令牌</h2><span class="sub">浏览器扩展等非页面客户端用此令牌</span></div>
+        <div class="row">
+          <label>API 令牌</label>
+          <div class="kv">
+            <code id="apiTokenText">—</code>
+            <button type="button" class="btn" id="copyTokenBtn">复制</button>
+            <button type="button" class="btn" id="regenTokenBtn">重新生成</button>
+          </div>
+          <small class="hint">浏览器扩展弹窗里填入该令牌即可鉴权(无需网页登录)。</small>
+        </div>
+      </div>
+
+      <!-- 来自Trae: 签到通知卡片(多通道:企微/钉钉/飞书/Bark/Telegram/通用Webhook) -->
+      <div class="card">
+        <div class="card-head"><h2>签到通知</h2><span class="sub">签到完成后按条件推送到下方通道</span></div>
+        <div class="form">
+          <div class="row">
+            <label>触发条件</label>
+            <select id="notifyOnSel">
+              <option value="failed">仅失败/异常时通知(默认)</option>
+              <option value="all">每次签到后都通知</option>
+              <option value="never">从不通知</option>
+            </select>
+            <small class="hint">定时与手动签到均会触发;多通道并行推送,单通道失败不影响其他</small>
+          </div>
+          <div class="table-wrap">
+            <table class="grid">
+              <thead>
+                <tr>
+                  <th>启用</th>
+                  <th>名称</th>
+                  <th>类型</th>
+                  <th>Webhook/Token</th>
+                  <th>Secret</th>
+                  <th>ChatID</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="notifyBody"></tbody>
+            </table>
+          </div>
+          <div class="row actions">
+            <button type="button" class="btn" id="addNotifyBtn">+ 新增通道</button>
+            <button type="button" class="btn primary" id="saveNotifyBtn">保存通知设置</button>
+            <span id="notifyMsg" class="muted"></span>
+          </div>
+          <small class="hint">
+            类型说明:<br>
+            • wecom 企微机器人: Webhook 填完整机器人地址<br>
+            • feishu 飞书机器人: Webhook 填机器人地址, Secret 填签名校验(可选)<br>
+            • dingtalk 钉钉机器人: Webhook 填含 access_token 的地址, Secret 填加签 secret(可选)<br>
+            • bark: Webhook 填 https://api.day.app/{key}<br>
+            • telegram: Webhook 填 Bot Token, ChatID 填会话ID<br>
+            • webhook 通用: Webhook 填自定义 POST 地址, 按 JSON 发送
+          </small>
+        </div>
+      </div>
+
+      <!-- 来自Trae: 修改密码卡片 -->
+      <div class="card" id="pwCard">
+        <div class="card-head"><h2>修改访问密码</h2><span class="sub" id="pwModeHint"></span></div>
+        <form id="pwForm" class="form">
+          <div class="form grid-2">
+            <div class="row"><label>原密码</label><input name="old" type="password" autocomplete="current-password" required /></div>
+            <div class="row"><label>新密码</label><input name="new" type="password" autocomplete="new-password" required /></div>
+          </div>
+          <small class="hint">会话空闲超过 12 小时需重新登录；环境变量密码模式下不可在此修改。</small>
+          <div class="row actions">
+            <button type="submit" class="btn primary">修改密码</button>
+            <span id="pwMsg" class="muted"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- 来自Trae: 站点新增/编辑弹窗 -->
+  <div class="modal" id="siteModal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle">新增站点</h3>
+        <button class="btn ghost" id="closeModal">×</button>
+      </div>
+      <form id="siteForm" class="form">
+        <input type="hidden" name="id" />
+        <div class="form grid-2">
+          <div class="row"><label>名称 *</label><input name="name" required placeholder="如：HDSky" /></div>
+          <div class="row"><label>站点URL *</label><input name="url" required placeholder="https://hdsky.me" /></div>
+        </div>
+        <div class="row"><label>Cookie</label><textarea name="cookie" rows="3" placeholder="粘贴浏览器中的站点Cookie"></textarea></div>
+        <div class="form grid-2">
+          <div class="row"><label>签到地址</label><input name="signin_url" placeholder="留空=模拟登录访问首页,无需手动填写" /></div>
+          <div class="row"><label>请求方法</label><select name="signin_method"><option value="GET">GET</option><option value="POST">POST</option></select></div>
+        </div>
+        <div class="row"><label>POST请求体</label><textarea name="signin_body" rows="2" placeholder="表单: action=signin&foo=bar 或 JSON 串"></textarea></div>
+        <div class="form grid-2">
+          <div class="row"><label>Content-Type</label><input name="content_type" placeholder="application/x-www-form-urlencoded" /></div>
+          <div class="row"><label>Token (Authorization)</label><input name="token" placeholder="API类站点可选" /></div>
+        </div>
+        <div class="row"><label>自定义请求头(JSON)</label><textarea name="headers" rows="2" placeholder='{"X-Custom":"1"}'></textarea></div>
+        <div class="form grid-2">
+          <div class="row"><label>成功正则</label><input name="success_regex" placeholder="如：签到成功|签到获得" /></div>
+          <div class="row"><label>已签到正则</label><input name="already_regex" placeholder="如：已签到|今天已签到" /></div>
+        </div>
+        <div class="form grid-2">
+          <div class="row"><label>User-Agent</label><input name="ua" placeholder="留空使用默认UA" /></div>
+          <div class="row"><label>超时(秒)</label><input name="timeout" type="number" min="0" placeholder="0=默认30" /></div>
+        </div>
+        <div class="row"><label>备注</label><input name="remark" placeholder="可选" /></div>
+        <div class="row inline"><label><input name="enabled" type="checkbox" /> 启用自动签到</label></div>
+        <div class="row actions">
+          <button type="submit" class="btn primary">保存</button>
+          <button type="button" class="btn" id="cancelModal">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 来自Trae: 从 MoviePilot site 表导入站点弹窗 -->
+  <div class="modal" id="mpModal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>导入 MoviePilot 站点</h3>
+        <button class="btn ghost" id="closeMpModal">×</button>
+      </div>
+      <div class="form">
+        <div class="row">
+          <label>粘贴 site 表 JSON（数组或 {"items":[...]}）</label>
+          <textarea id="mpJson" rows="10" placeholder='[{"name":"HDSky","domain":"hdsky.me","url":"https://hdsky.me","cookie":"...","ua":"...","token":"","timeout":20,"is_active":true}]'></textarea>
+          <small class="hint">按域名 upsert：已存在则更新 cookie/ua/token/timeout/启用，保留签到地址与正则；新建的站点签到专用字段留空，需后续补全。</small>
+        </div>
+        <div class="row actions">
+          <button type="button" class="btn primary" id="doImportMP">导入</button>
+          <button type="button" class="btn" id="cancelMpModal">取消</button>
+          <span id="mpMsg" class="muted"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

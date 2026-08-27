@@ -1,0 +1,23 @@
+# 来自Trae: Git 忽略文件,只提交运行所需源码和配置
+
+# 数据目录(站点配置/Cookie/日志,含敏感信息) 来自Trae
+data/
+
+# 编译产物 来自Trae
+*.exe
+ptsignin
+ptsignin.exe
+
+# IDE/编辑器 来自Trae
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# 系统文件 来自Trae
+.DS_Store
+Thumbs.db
+
+# 日志文件 来自Trae
+*.log

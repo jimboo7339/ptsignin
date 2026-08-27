@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "PT签到Cookie一键导入",
+  "version": "1.0.0",
+  "description": "读取当前浏览器已登录的PT站Cookie，一键批量回填到本地签到服务。",
+  "permissions": ["cookies", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_title": "PT签到Cookie一键导入",
+    "default_popup": "popup.html"
+  }
+}

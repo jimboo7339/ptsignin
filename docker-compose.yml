@@ -1,0 +1,29 @@
+# 来自Trae: docker-compose 部署文件
+# 方式一(默认): 拉取 GHCR 镜像部署
+# 方式二: 本地源码构建部署,见底部注释说明
+#
+# 使用方式:
+#   1. 复制此文件,按需修改环境变量
+#   2. 启动: docker compose up -d
+#   3. 访问: http://localhost:8080
+
+services:
+  ptsignin:
+    # 方式一: 拉取镜像(替换 YOUR_USERNAME 为你的 GitHub 用户名) 来自Trae
+    image: ghcr.io/jimboo7339/ptsignin:latest
+    # 方式二(源码构建): 注释掉上行 image,取消下行注释 来自Trae
+    # build: .
+    container_name: ptsignin
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # 访问密码(首次访问无需页面设置,直接用此密码登录) 来自Trae
+      # 注释掉此行则首次访问时在页面设置密码
+      - PTSIGNIN_PASSWORD=changeme
+      # 时区(影响定时任务执行时间显示) 来自Trae
+      - TZ=Asia/Shanghai
+    volumes:
+      # 数据持久化:站点配置/Cookie/日志/设置全部存在此目录 来自Trae
+      - ./data:/data
+    command: ["-addr", ":8080", "-data", "/data"]

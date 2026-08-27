@@ -1,0 +1,10 @@
+# 来自Trae: Docker 构建排除项,减少上下文体积
+.git
+.github
+data
+*.exe
+*.md
+Dockerfile
+docker-compose*.yml
+.dockerignore
+extension
